@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daily Track — Angelo Lacandazo Coaching</title>
+  <meta name="theme-color" content="#090d16" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif']
+          },
+          colors: {
+            slatebg: {
+              950: '#090d16',
+              900: '#0f172a',
+              850: '#162033',
+              800: '#1e293b'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #090d16; }
+    ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #334155; }
+  </style>
+</head>
+<body class="bg-slatebg-950 text-slate-100 min-h-screen antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+  <div id="app" class="max-w-6xl mx-auto px-4 py-6 sm:px-6 lg:px-8"></div>
+
+  <script>
+    const STORAGE_KEY = 'daily_track_v2_angelo_lacandazo';
+
+    function getMonthInfo(year, monthIndex) {
+      const firstDay = new Date(year, monthIndex, 1).getDay();
+      const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
+      const monthLabel = new Date(year, monthIndex, 1).toLocaleDateString('en-US', {
+        month: 'long',
+        year: 'numeric'
+      });
+      return { firstDay, daysInMonth, monthLabel };
+    }
+
+    function makeDateKey(year, monthIndex, day) {
+      const m = String(monthIndex + 1).padStart(2, '0');
+      const d = String(day).padStart(2, '0');
+      return `${year}-${m}-${d}`;
+    }
+
+    function emptyExerciseRow(name = '', detail = '', link = '') {
+      return {
+        id: 'ex_' + Math.random().toString(36).slice(2, 9),
+        name,
+        detail,
+        link
+      };
+    }
+
+    function defaultFiveExercises(prefix = '') {
+      return [
+        emptyExerciseRow(prefix ? `${prefix} — Exercise 1` : '', '', ''),
+        emptyExerciseRow('', '', ''),
+        emptyExerciseRow('', '', ''),
+        emptyExerciseRow('', '', ''),
+        emptyExerciseRow('', '', '')
+      ];
+    }
+
+    function createDefaultState() {
+      const now = new Date();
+      const year = now.getFullYear();
+      const month = now.getMonth();
+      const day28Key = makeDateKey(year, month, 28);
+
+      return {
+        coachName: 'Angelo Lacandazo',
+        coachRole: 'Head Coach & Admin',
+        viewMode: 'coach', // 'coach' | 'client'
+        selectedYear: year,
+        selectedMonth: month,
+        selectedDate: day28Key,
+        clients: [
+          {
+            id: 'c_lizl',
+            name: 'Lizl',
+            goal: 'Full Body Strength & Conditioning',
+            stepsTarget: 9000,
+            notes: 'Focus on controlled tempo and clean form.'
+          },
+          {
+            id: 'c_errol',
+            name: 'Errol',
+            goal: 'Hypertrophy & Daily Movement',
+            stepsTarget: 10000,
+            notes: 'Track progressive overload and recovery.'
+          }
+        ],
+        activeClientId: 'c_lizl',
+        // schedule[dateKey][clientId] = { title, coachNote, exercises: [...] }
+        schedule: {
+          [day28Key]: {
+            c_lizl: {
+              title: 'Day 1: Full Body',
+              coachNote: 'Warm up 8 mins. Click any exercise row to edit name, sets/reps, or paste an IG/YT form link on the right.',
+              exercises: [
+                emptyExerciseRow('Goblet Squat', '3 sets x 8-10 reps • RPE 7-8', ''),
+                emptyExerciseRow('Incline Dumbbell Press', '3 sets x 8-12 reps • 2s eccentric', ''),
+                emptyExerciseRow('Chest-Supported Row', '3 sets x 10-12 reps • Pause at top', ''),
+                emptyExerciseRow('Romanian Deadlift', '3 sets x 8-10 reps • Hamstring stretch', ''),
+                emptyExerciseRow('Plank + Side Reach', '3 sets x 30s/side', '')
+              ]
+            },
+            c_errol: {
+              title: 'Day 1: Full Body',
+              coachNote: 'Keep rest intervals around 90-120s on main lifts.',
+              exercises: [
+                emptyExerciseRow('Barbell Back Squat', '4 sets x 6-8 reps', ''),
+                emptyExerciseRow('Flat Barbell Bench Press', '3 sets x 6-10 reps', ''),
+                emptyExerciseRow('Lat Pulldown', '3 sets x 10-12 reps', ''),
+                emptyExerciseRow('Walking Lunges', '3 sets x 10 steps/leg', ''),
+                emptyExerciseRow('Cable Pallof Press', '3 sets x 12/side', '')
+              ]
+            }
+          }
+        },
+        bannerMessage: ''
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createDefaultState();
+        const parsed = JSON.parse(raw);
+        const fallback = createDefaultState();
+        return {
+          ...fallback,
+          ...parsed,
+          coachName: parsed.coachName || 'Angelo Lacandazo',
+          clients: Array.isArray(parsed.clients) && parsed.clients.length ? parsed.clients : fallback.clients,
+          schedule: parsed.schedule && typeof parsed.schedule === 'object' ? parsed.schedule : fallback.schedule
+        };
+      } catch (e) {
+        return createDefaultState();
+      }
+    }
+
+    let state = loadState();
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.error('Failed to save state:', e);
+      }
+    }
+
+    function setNotice(msg) {
+      state.bannerMessage = msg;
+      saveState();
+      render();
+      setTimeout(() => {
+        if (state.bannerMessage === msg) {
+          state.bannerMessage = '';
+          render();
+        }
+      }, 3200);
+    }
+
+    function getClientSession(dateKey, clientId) {
+      if (!state.schedule[dateKey]) {
+        state.schedule[dateKey] = {};
+      }
+      if (!state.schedule[dateKey][clientId]) {
+        const client = state.clients.find(c => c.id === clientId);
+        state.schedule[dateKey][clientId] = {
+          title: 'Day 1: Full Body',
+          coachNote: '',
+          exercises: defaultFiveExercises(client ? client.name : '')
+        };
+      }
+      if (!Array.isArray(state.schedule[dateKey][clientId].exercises) || state.schedule[dateKey][clientId].exercises.length === 0) {
+        state.schedule[dateKey][clientId].exercises = defaultFiveExercises();
+      }
+      return state.schedule[dateKey][clientId];
+    }
+
+    function countScheduledClientsOnDate(dateKey) {
+      const dayMap = state.schedule[dateKey];
+      if (!dayMap) return 0;
+      return Object.keys(dayMap).filter(cid => {
+        const sess = dayMap[cid];
+        const hasTitle = sess.title && sess.title.trim().length > 0;
+        const hasEx = Array.isArray(sess.exercises) && sess.exercises.some(ex => (ex.name || '').trim().length > 0);
+        return hasTitle || hasEx;
+      }).length;
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function formatReadableDate(dateKey) {
+      const [y, m, d] = dateKey.split('-').map(Number);
+      const dt = new Date(y, (m || 1) - 1, d || 1);
+      return dt.toLocaleDateString('en-US', {
+        weekday: 'long',
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric'
+      });
+    }
+
+    function render() {
+      const root = document.getElementById('app');
+      const { firstDay, daysInMonth, monthLabel } = getMonthInfo(state.selectedYear, state.selectedMonth);
+      const session = getClientSession(state.selectedDate, state.activeClientId);
+      const activeClient = state.clients.find(c => c.id === state.activeClientId) || state.clients[0];
+
+      const calendarCells = [];
+      for (let i = 0; i < firstDay; i++) {
+        calendarCells.push(`<div class="h-16 sm:h-20 rounded-xl bg-slatebg-900/40 border border-slate-800/40"></div>`);
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const key = makeDateKey(state.selectedYear, state.selectedMonth, day);
+        const isSelected = key === state.selectedDate;
+        const scheduledCount = countScheduledClientsOnDate(key);
+
+        calendarCells.push(`
+          <button
+            type="button"
+            data-action="select-date"
+            data-date="${key}"
+            class="h-16 sm:h-20 rounded-xl p-2 text-left transition flex flex-col justify-between border ${
+              isSelected
+                ? 'bg-emerald-500/15 border-emerald-400 ring-1 ring-emerald-400/50'
+                : 'bg-slatebg-900/80 border-slate-800 hover:border-slate-600 hover:bg-slatebg-850'
+            }"
+          >
+            <div class="flex items-center justify-between w-full">
+              <span class="text-sm font-semibold ${isSelected ? 'text-emerald-300' : 'text-slate-200'}">${day}</span>
+              ${
+                scheduledCount > 0
+                  ? `<span class="text-[11px] px-1.5 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 font-medium">${scheduledCount} client${scheduledCount > 1 ? 's' : ''}</span>`
+                  : ''
+              }
+            </div>
+            <span class="text-[11px] text-slate-400 truncate">
+              ${scheduledCount > 0 ? 'Tap to view roster' : 'Tap to assign'}
+            </span>
+          </button>
+        `);
+      }
+
+      const clientListHtml = state.clients.map(client => {
+        const isActive = client.id === activeClient.id;
+        const cSess = state.schedule[state.selectedDate]?.[client.id];
+        const workoutLabel = cSess && cSess.title ? cSess.title : 'Set workout program';
+        const exCount = cSess && Array.isArray(cSess.exercises)
+          ? cSess.exercises.filter(e => (e.name || '').trim()).length
+          : 0;
+
+        return `
+          <div
+            data-action="select-client"
+            data-client-id="${client.id}"
+            role="button"
+            tabindex="0"
+            class="w-full text-left p-3.5 rounded-xl border transition cursor-pointer ${
+              isActive
+                ? 'bg-emerald-500/15 border-emerald-400/80 shadow-sm'
+                : 'bg-slatebg-950/70 border-slate-800 hover:border-slate-700 hover:bg-slatebg-850/80'
+            }"
+          >
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-2.5 h-2.5 rounded-full shrink-0 ${isActive ? 'bg-emerald-400' : 'bg-slate-600'}"></span>
+                <span class="font-semibold text-base text-white truncate">${escapeHtml(client.name)}</span>
+              </div>
+              <span class="text-xs px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 shrink-0">
+                ${exCount} ex
+              </span>
+            </div>
+            <div class="mt-1.5 pl-5 text-xs text-emerald-300/90 font-medium truncate">
+              ${escapeHtml(workoutLabel)}
+            </div>
+            <div class="mt-0.5 pl-5 text-xs text-slate-400 truncate">
+              ${escapeHtml(client.goal || 'Coaching Client')}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const exerciseRowsHtml = session.exercises.map((ex, idx) => {
+        const cleanLink = (ex.link || '').trim();
+        const hasValidHttp = /^https?:\/\//i.test(cleanLink);
+
+        return `
+          <div class="rounded-2xl bg-slatebg-950/85 border border-slate-800 p-4 sm:p-5 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold uppercase tracking-wider text-emerald-400">
+                Exercise #${idx + 1}
+              </span>
+              ${
+                session.exercises.length > 1
+                  ? `<button
+                      type="button"
+                      data-action="remove-exercise"
+                      data-ex-id="${ex.id}"
+                      class="text-xs text-slate-400 hover:text-rose-400 transition px-2 py-1 rounded-lg hover:bg-rose-500/10"
+                    >
+                      Remove
+                    </button>`
+                  : ''
+              }
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+              <!-- Left / Main Space: Exercise Name & Prescription -->
+              <div class="lg:col-span-7 space-y-2.5">
+                <div>
+                  <label class="block text-xs text-slate-400 mb-1">Workout / Exercise Name</label>
+                  <input
+                    type="text"
+                    data-action="edit-exercise-field"
+                    data-ex-id="${ex.id}"
+                    data-field="name"
+                    value="${escapeHtml(ex.name)}"
+                    placeholder="e.g., Bulgarian Split Squat or Day 1 Compound"
+                    class="w-full rounded-xl bg-slatebg-900 border border-slate-700/80 focus:border-emerald-400 focus:outline-none px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500"
+                  />
+                </div>
+                <div>
+                  <label class="block text-xs text-slate-400 mb-1">Sets, Reps, Tempo or Coaching Cue</label>
+                  <textarea
+                    rows="2"
+                    data-action="edit-exercise-field"
+                    data-ex-id="${ex.id}"
+                    data-field="detail"
+                    placeholder="Write sets, reps, rest, or execution notes..."
+                    class="w-full rounded-xl bg-slatebg-900 border border-slate-700/80 focus:border-emerald-400 focus:outline-none px-3.5 py-2 text-sm text-slate-200 placeholder:text-slate-500"
+                  >${escapeHtml(ex.detail)}</textarea>
+                </div>
+              </div>
+
+              <!-- Right Column Space: Specific Explanation Link (IG / YT / Reference) -->
+              <div class="lg:col-span-5 rounded-xl bg-slatebg-900/90 border border-slate-800 p-3.5 space-y-2">
+                <div class="flex items-center justify-between">
+                  <label class="text-xs font-semibold text-amber-300">
+                    Explanation Link (IG / YT / Guide)
+                  </label>
+                  ${
+                    hasValidHttp
+                      ? `<a
+                          href="${escapeHtml(cleanLink)}"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          class="text-xs font-medium text-emerald-400 hover:text-emerald-300 underline"
+                        >
+                          Open Link ↗
+                        </a>`
+                      : `<span class="text-[11px] text-slate-500">Optional URL</span>`
+                  }
+                </div>
+                <input
+                  type="url"
+                  data-action="edit-exercise-field"
+                  data-ex-id="${ex.id}"
+                  data-field="link"
+                  value="${escapeHtml(ex.link)}"
+                  placeholder="https://www.instagram.com/reel/... or https://youtu.be/..."
+                  class="w-full rounded-xl bg-slatebg-950 border border-slate-700/80 focus:border-amber-400 focus:outline-none px-3 py-2 text-xs sm:text-sm text-slate-100 placeholder:text-slate-500"
+                />
+                <p class="text-[11px] text-slate-400 leading-relaxed">
+                  Paste a specific link explaining how to perform this exercise apart from the exercise title.
+                </p>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      root.innerHTML = `
+        <!-- Top Header -->
+        <header class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 pb-6 border-b border-slate-800/90">
+          <div>
+            <div class="flex items-center gap-2.5">
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                Daily Track PWA
+              </span>
+              <span class="text-xs text-slate-400">${escapeHtml(state.coachRole)}</span>
+            </div>
+            <h1 class="mt-2 text-2xl sm:text-3xl font-bold tracking-tight text-white">
+              ${escapeHtml(state.coachName)}
+            </h1>
+            <p class="text-sm text-slate-400 mt-0.5">
+              Click a calendar date → pick a client (${state.clients.map(c => escapeHtml(c.name)).join(', ')}) → open their workout &amp; exercise links.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              data-action="set-view"
+              data-view="coach"
+              class="px-4 py-2 rounded-xl text-sm font-medium transition ${
+                state.viewMode === 'coach'
+                  ? 'bg-emerald-500 text-slate-950 font-semibold'
+                  : 'bg-slatebg-900 text-slate-300 border border-slate-800 hover:border-slate-700'
+              }"
+            >
+              Coach / Admin View
+            </button>
+            <button
+              type="button"
+              data-action="set-view"
+              data-view="client"
+              class="px-4 py-2 rounded-xl text-sm font-medium transition ${
+                state.viewMode === 'client'
+                  ? 'bg-emerald-500 text-slate-950 font-semibold'
+                  : 'bg-slatebg-900 text-slate-300 border border-slate-800 hover:border-slate-700'
+              }"
+            >
+              Client View (${escapeHtml(activeClient.name)})
+            </button>
+          </div>
+        </header>
+
+        ${
+          state.bannerMessage
+            ? `<div class="mt-4 rounded-xl bg-emerald-500/15 border border-emerald-500/40 px-4 py-2.5 text-sm text-emerald-200">
+                ${escapeHtml(state.bannerMessage)}
+              </div>`
+            : ''
+        }
+
+        ${
+          state.viewMode === 'coach'
+            ? `<!-- Coach / Admin Settings Strip -->
+              <section class="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4 bg-slatebg-900/70 border border-slate-800 rounded-2xl p-4">
+                <div>
+                  <label class="block text-xs text-slate-400 mb-1">Coach / Admin Name</label>
+                  <input
+                    type="text"
+                    data-action="edit-coach-name"
+                    value="${escapeHtml(state.coachName)}"
+                    class="w-full rounded-xl bg-slatebg-950 border border-slate-700/80 focus:border-emerald-400 focus:outline-none px-3 py-2 text-sm text-white"
+                  />
+                </div>
+                <div>
+                  <label class="block text-xs text-slate-400 mb-1">Add New Client (Up to 8+)</label>
+                  <div class="flex gap-2">
+                    <input
+                      id="newClientNameInput"
+                      type="text"
+                      placeholder="Client name..."
+                      class="w-full rounded-xl bg-slatebg-950 border border-slate-700/80 focus:border-emerald-400 focus:outline-none px-3 py-2 text-sm text-white placeholder:text-slate-500"
+                    />
+                    <button
+                      type="button"
+                      data-action="add-client"
+                      class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm font-medium text-white shrink-0 transition"
+                    >
+                      + Add
+                    </button>
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-xs text-slate-400 mb-1">Selected Client Name</label>
+                  <input
+                    type="text"
+                    data-action="edit-active-client-name"
+                    value="${escapeHtml(activeClient.name)}"
+                    class="w-full rounded-xl bg-slatebg-950 border border-slate-700/80 focus:border-emerald-400 focus:outline-none px-3 py-2 text-sm text-white"
+                  />
+                </div>
+              </section>`
+            : ''
+        }
+
+        <!-- Main Workspace -->
+        <div class="mt-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- Left Column: Calendar + Clients Inside Selected Date -->
+          <div class="lg:col-span-5 space-y-6">
+            <!-- Calendar -->
+            <div class="bg-slatebg-900/85 border border-slate-800 rounded-2xl p-4 sm:p-5">
+              <div class="flex items-center justify-between mb-4">
+                <h2 class="text-base sm:text-lg font-semibold text-white">${escapeHtml(monthLabel)}</h2>
+                <div class="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    data-action="prev-month"
+                    class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 transition"
+                  >
+                    Prev
+                  </button>
+                  <button
+                    type="button"
+                    data-action="next-month"
+                    class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 transition"
+                  >
+                    Next
+                  </button>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-7 gap-1.5 text-center text-[11px] font-medium text-slate-400 mb-2">
+                <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+              </div>
+
+              <div class="grid grid-cols-7 gap-1.5">
+                ${calendarCells.join('')}
+              </div>
+            </div>
+
+            <!-- Clients Inside Selected Date -->
+            <div class="bg-slatebg-900/85 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <span class="text-xs uppercase tracking-wider text-emerald-400 font-semibold">Clients on Date</span>
+                  <h3 class="text-base font-bold text-white mt-0.5">${escapeHtml(formatReadableDate(state.selectedDate))}</h3>
+                </div>
+                <span class="text-xs text-slate-400">${state.clients.length} total</span>
+              </div>
+
+              <div class="space-y-2.5">
+                ${clientListHtml}
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: Selected Client's Workout Program & Spacious Exercise Builder -->
+          <div class="lg:col-span-7 bg-slatebg-900/85 border border-slate-800 rounded-2xl p-4 sm:p-6 space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-slate-800">
+              <div>
+                <div class="text-xs text-slate-400">
+                  ${escapeHtml(formatReadableDate(state.selectedDate))} • Client:
+                  <span class="text-emerald-300 font-semibold">${escapeHtml(activeClient.name)}</span>
+                </div>
+                <h2 class="text-xl font-bold text-white mt-1">
+                  ${escapeHtml(session.title || 'Workout Program')}
+                </h2>
+              </div>
+
+              <button
+                type="button"
+                data-action="add-exercise"
+                class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-semibold transition shrink-0"
+              >
+                + Add Exercise
+              </button>
+            </div>
+
+            <!-- Workout Program Title & Coach Note -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs text-slate-400 mb-1">Workout Program / Day Title</label>
+                <input
+                  type="text"
+                  data-action="edit-session-title"
+                  value="${escapeHtml(session.title)}"
+                  placeholder="e.g., Day 1: Full Body"
+                  class="w-full rounded-xl bg-slatebg-950 border border-slate-700/80 focus:border-emerald-400 focus:outline-none px-3.5 py-2.5 text-sm text-white"
+                />
+              </div>
+              <div>
+                <label class="block text-xs text-slate-400 mb-1">Session Focus / Notes</label>
+                <input
+                  type="text"
+                  data-action="edit-session-note"
+                  value="${escapeHtml(session.coachNote)}"
+                  placeholder="e.g., Controlled eccentric, warm-up first..."
+                  class="w-full rounded-xl bg-slatebg-950 border border-slate-700/80 focus:border-emerald-400 focus:outline-none px-3.5 py-2.5 text-sm text-slate-200"
+                />
+              </div>
+            </div>
+
+            <!-- Spacious Exercise List with Right-Side Explanation Link -->
+            <div class="space-y-4">
+              ${exerciseRowsHtml}
+            </div>
+
+            <div class="pt-2 flex flex-wrap items-center justify-between gap-3">
+              <button
+                type="button"
+                data-action="add-exercise"
+                class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm font-medium text-white transition"
+              >
+                + Add Another Exercise Slot
+              </button>
+              <span class="text-xs text-slate-400">Auto-saved locally on this device</span>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    document.addEventListener('click', event => {
+      const target = event.target.closest('[data-action]');
+      if (!target) return;
+
+      const action = target.getAttribute('data-action');
+
+      if (action === 'select-date') {
+        state.selectedDate = target.getAttribute('data-date');
+        saveState();
+        render();
+      } else if (action === 'select-client') {
+        state.activeClientId = target.getAttribute('data-client-id');
+        saveState();
+        render();
+      } else if (action === 'set-view') {
+        state.viewMode = target.getAttribute('data-view');
+        saveState();
+        render();
+      } else if (action === 'prev-month') {
+        if (state.selectedMonth === 0) {
+          state.selectedMonth = 11;
+          state.selectedYear -= 1;
+        } else {
+          state.selectedMonth -= 1;
+        }
+        saveState();
+        render();
+      } else if (action === 'next-month') {
+        if (state.selectedMonth === 11) {
+          state.selectedMonth = 0;
+          state.selectedYear += 1;
+        } else {
+          state.selectedMonth += 1;
+        }
+        saveState();
+        render();
+      } else if (action === 'add-client') {
+        const input = document.getElementById('newClientNameInput');
+        const name = (input ? input.value : '').trim();
+        if (!name) return;
+        const newId = 'c_' + Date.now().toString(36);
+        state.clients.push({
+          id: newId,
+          name,
+          goal: 'Custom Training Program',
+          stepsTarget: 8500,
+          notes: ''
+        });
+        state.activeClientId = newId;
+        getClientSession(state.selectedDate, newId);
+        saveState();
+        setNotice(`Added client "${name}" to roster.`);
+      } else if (action === 'add-exercise') {
+        const sess = getClientSession(state.selectedDate, state.activeClientId);
+        sess.exercises.push(emptyExerciseRow('', '', ''));
+        saveState();
+        render();
+      } else if (action === 'remove-exercise') {
+        const exId = target.getAttribute('data-ex-id');
+        const sess = getClientSession(state.selectedDate, state.activeClientId);
+        if (sess.exercises.length > 1) {
+          sess.exercises = sess.exercises.filter(e => e.id !== exId);
+          saveState();
+          render();
+        }
+      }
+    });
+
+    document.addEventListener('input', event => {
+      const target = event.target.closest('[data-action]');
+      if (!target) return;
+
+      const action = target.getAttribute('data-action');
+
+      if (action === 'edit-coach-name') {
+        state.coachName = target.value;
+        saveState();
+      } else if (action === 'edit-active-client-name') {
+        const client = state.clients.find(c => c.id === state.activeClientId);
+        if (client) {
+          client.name = target.value;
+          saveState();
+        }
+      } else if (action === 'edit-session-title') {
+        const sess = getClientSession(state.selectedDate, state.activeClientId);
+        sess.title = target.value;
+        saveState();
+      } else if (action === 'edit-session-note') {
+        const sess = getClientSession(state.selectedDate, state.activeClientId);
+        sess.coachNote = target.value;
+        saveState();
+      } else if (action === 'edit-exercise-field') {
+        const exId = target.getAttribute('data-ex-id');
+        const field = target.getAttribute('data-field');
+        const sess = getClientSession(state.selectedDate, state.activeClientId);
+        const ex = sess.exercises.find(item => item.id === exId);
+        if (ex && field) {
+          ex[field] = target.value;
+          saveState();
+        }
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>
