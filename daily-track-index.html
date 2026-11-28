@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1220">
+<title>Daily Track — Coach Dashboard</title>
+<style>
+:root{--bg:#0b1220;--panel:#121c2d;--panel2:#172338;--line:#26364d;--text:#eef4fb;--muted:#9aabc0;--green:#20c997;--green2:#123d39;--red:#ff7373;--blue:#75aaff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,input,textarea,select{font:inherit}button{cursor:pointer}.wrap{max-width:900px;margin:auto;padding:18px 14px 50px}.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.brand{color:var(--green);font-weight:800;letter-spacing:.04em;font-size:12px}.muted{color:var(--muted)}h1{font-size:25px;margin:10px 0 4px}h2{font-size:18px;margin:0 0 12px}h3{font-size:15px;margin:0 0 8px}.sub{font-size:13px;color:var(--muted);line-height:1.5}.pill{font-size:11px;padding:6px 9px;border:1px solid #28695e;background:#12352f;color:#7de7c8;border-radius:99px}.tabs{display:flex;gap:8px;margin:18px 0}.btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:10px;padding:10px 13px;font-weight:650}.btn.primary{background:var(--green);border-color:var(--green);color:#06241d}.btn.active{border-color:var(--green);background:var(--green2);color:#8af0d0}.btn.small{padding:7px 10px;font-size:12px}.btn.danger{color:#ff9a9a;border-color:#673b48}.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0;box-shadow:0 8px 25px #0002}.panelhead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}.calendar-head{display:flex;justify-content:space-between;align-items:center;gap:8px}.calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:12px}.dow{text-align:center;color:var(--muted);font-size:11px;padding:5px 0}.day{min-height:43px;border:1px solid transparent;border-radius:9px;background:#172338;color:var(--text);position:relative;font-size:13px}.day.mutedday{opacity:.35}.day.selected{border:1px solid var(--green);background:#123d39}.day.today:after{content:"";position:absolute;bottom:4px;left:calc(50% - 2px);width:4px;height:4px;background:var(--green);border-radius:50%}.day.haswork:before{content:"";position:absolute;top:4px;right:5px;width:5px;height:5px;background:#75aaff;border-radius:50%}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.grow{flex:1;min-width:0}.field{width:100%;background:#0c1626;border:1px solid var(--line);color:var(--text);border-radius:9px;padding:10px 11px;outline:none}.field:focus{border-color:var(--green)}label{display:block;font-size:12px;color:var(--muted);margin:9px 0 5px}.clientlist{display:grid;gap:8px}.client{width:100%;text-align:left;border:1px solid var(--line);background:#172338;border-radius:11px;padding:11px;color:var(--text);display:flex;justify-content:space-between;gap:8px;align-items:center}.client.chosen{border-color:var(--green);background:#12352f}.client small{display:block;color:var(--muted);margin-top:3px}.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.exercise{border:1px solid var(--line);background:#0f1929;border-radius:12px;padding:11px;margin:9px 0}.exercise-title{display:flex;justify-content:space-between;align-items:center;gap:8px}.exercise-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.exercise-grid .wide{grid-column:1/-1}.metric{background:#0f1929;border:1px solid var(--line);border-radius:12px;padding:12px}.metric strong{display:block;font-size:22px;margin-top:4px}.progress{height:8px;border-radius:20px;background:#26364d;overflow:hidden;margin-top:8px}.progress span{display:block;height:100%;background:var(--green);width:0}.notice{border:1px solid #66562c;background:#332b17;color:#f6d98b;padding:11px;border-radius:10px;font-size:12px;line-height:1.5}.hidden{display:none!important}.empty{padding:18px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:12px}.footer{text-align:center;color:var(--muted);font-size:11px;margin-top:25px}.link{color:#8bbaff;word-break:break-all}.client-view-card{background:#0e1929;border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0}
+@media(min-width:650px){.columns{display:grid;grid-template-columns:1fr 1fr;gap:12px}.wrap{padding-top:28px}.panel{padding:17px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+ <div class="top"><span class="brand">● DAILY TRACK</span><span class="pill">LOCAL PROTOTYPE</span></div>
+ <h1>Coach Dashboard</h1>
+ <div class="sub">Plan workouts, manage clients and review daily step goals.</div>
+ <div class="tabs">
+  <button class="btn active" id="coachTab" onclick="setMode('coach')">Coach view</button>
+  <button class="btn" id="clientTab" onclick="setMode('client')">Client preview</button>
+ </div>
+</header>
+<div id="coachView">
+ <section class="panel">
+  <div class="calendar-head"><div><h2 id="monthLabel">Month</h2><div class="sub" id="dateLabel"></div></div><div class="row"><button class="btn small" onclick="moveMonth(-1)">‹</button><button class="btn small" onclick="moveMonth(1)">›</button></div></div>
+  <div class="calendar" id="calendar"></div>
+ </section>
+ <div class="columns">
+  <section class="panel">
+   <div class="panelhead"><div><h2>Clients</h2><div class="sub">Choose a client for the selected date.</div></div><button class="btn small primary" onclick="addClient()">＋ Add</button></div>
+   <div id="clientList" class="clientlist"></div>
+  </section>
+  <section class="panel">
+   <div class="panelhead"><div><h2>Daily steps</h2><div class="sub" id="stepsClientLabel">Select a client</div></div></div>
+   <div id="stepsPanel"><div class="empty">Select a client to view or update steps.</div></div>
+  </section>
+ </div>
+ <section class="panel">
+  <div class="panelhead"><div><h2>Workout builder</h2><div class="sub" id="workoutFor">Select a client to create a workout.</div></div><button class="btn small" onclick="resetWorkout()">Clear form</button></div>
+  <div id="workoutPanel"><div class="empty">Choose a client first.</div></div>
+ </section>
+</div>
+<div id="clientView" class="hidden">
+ <section class="panel">
+  <h2>Client preview</h2>
+  <label for="previewClient">Preview client</label><select class="field" id="previewClient" onchange="renderClientPreview()"></select>
+  <div id="clientPreviewContent"></div>
+ </section>
+</div>
+<div class="notice"><strong>Prototype status:</strong> Data is saved only in this browser on this device. Cloud database, coach login, secure device pairing and automatic Apple Health / Android Health Connect syncing are not connected yet. Step numbers entered here are manual demo entries.</div>
+<div class="footer">Daily Track · Coach workspace prototype</div>
+</div>
+<script>
+const KEY='dailyTrackPrototype_v1';
+let db=loadDB(), selectedDate=new Date(), selectedClient=db.clients[0]?.id||null, mode='coach';
+function loadDB(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&Array.isArray(d.clients))return d}catch(e){}return {clients:[{id:'c1',name:'Lizl',goal:8000},{id:'c2',name:'Errol',goal:10000}],workouts:{},steps:{}}}
+function persist(){localStorage.setItem(KEY,JSON.stringify(db))}
+function dateKey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function pretty(d){return d.toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric',year:'numeric'})}
+function workoutKey(){return selectedClient+'_'+dateKey(selectedDate)}
+function currentClient(){return db.clients.find(c=>c.id===selectedClient)}
+function setMode(m){mode=m;document.getElementById('coachView').classList.toggle('hidden',m!=='coach');document.getElementById('clientView').classList.toggle('hidden',m!=='client');document.getElementById('coachTab').classList.toggle('active',m==='coach');document.getElementById('clientTab').classList.toggle('active',m==='client');if(m==='client')renderClientPreview()}
+function moveMonth(n){selectedDate=new Date(selectedDate.getFullYear(),selectedDate.getMonth()+n,1);render()}
+function selectDay(day){selectedDate=new Date(selectedDate.getFullYear(),selectedDate.getMonth(),day);render()}
+function renderCalendar(){
+ const y=selectedDate.getFullYear(),m=selectedDate.getMonth(),first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate(),today=dateKey(new Date());
+ document.getElementById('monthLabel').textContent=selectedDate.toLocaleDateString(undefined,{month:'long',year:'numeric'});document.getElementById('dateLabel').textContent=pretty(selectedDate);
+ const el=document.getElementById('calendar');el.innerHTML=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(x=>`<div class="dow">${x}</div>`).join('');
+ for(let i=0;i<first;i++)el.insertAdjacentHTML('beforeend','<div></div>');
+ for(let d=1;d<=days;d++){let dt=new Date(y,m,d),k=dateKey(dt),has=db.clients.some(c=>db.workouts[c.id+'_'+k]);el.insertAdjacentHTML('beforeend',`<button class="day ${k===dateKey(selectedDate)?'selected':''} ${k===today?'today':''} ${has?'haswork':''}" onclick="selectDay(${d})">${d}</button>`)}
+}
+function renderClients(){const el=document.getElementById('clientList');if(!db.clients.length){el.innerHTML='<div class="empty">No clients yet. Add your first client.</div>';return}el.innerHTML=db.clients.map(c=>`<button class="client ${c.id===selectedClient?'chosen':''}" onclick="chooseClient('${c.id}')"><span><strong>${esc(c.name)}</strong><small>Goal: ${Number(c.goal||0).toLocaleString()} steps/day</small></span><span>›</span></button>`).join('')}
+function chooseClient(id){selectedClient=id;render()}
+function addClient(){let name=prompt('Client name:');if(!name||!name.trim())return;let goal=Number(prompt('Daily step goal (example: 8000):','8000'));if(!Number.isFinite(goal)||goal<0)goal=8000;let id='c'+Date.now();db.clients.push({id,name:name.trim(),goal});selectedClient=id;persist();render()}
+function renderSteps(){const c=currentClient(),el=document.getElementById('stepsPanel');if(!c){el.innerHTML='<div class="empty">Select a client.</div>';return}let k=c.id+'_'+dateKey(selectedDate),v=Number(db.steps[k]||0),goal=Number(c.goal||0),pct=goal?Math.min(100,Math.round(v/goal*100)):0;document.getElementById('stepsClientLabel').textContent=c.name+' · '+pretty(selectedDate);el.innerHTML=`<div class="metric"><div class="sub">Steps recorded for this date</div><strong>${v.toLocaleString()}</strong><div class="sub">${pct}% of ${goal.toLocaleString()} goal</div><div class="progress"><span style="width:${pct}%"></span></div></div><label>Enter step total manually</label><input class="field" id="stepInput" type="number" min="0" inputmode="numeric" placeholder="e.g. 8500" value="${v||''}"><div class="row" style="margin-top:9px"><button class="btn primary" onclick="saveSteps()">Save steps</button><button class="btn small" onclick="editGoal()">Edit goal</button></div>`}
+function saveSteps(){let n=Number(document.getElementById('stepInput').value);if(!Number.isFinite(n)||n<0){alert('Enter a valid step total.');return}db.steps[selectedClient+'_'+dateKey(selectedDate)]=Math.floor(n);persist();renderSteps();renderClientPreview()}
+function editGoal(){let c=currentClient();let n=Number(prompt('New daily step goal:',String(c.goal||8000)));if(!Number.isFinite(n)||n<0)return;c.goal=Math.floor(n);persist();renderSteps();renderClients();renderClientPreview()}
+function defaultWorkout(){return {title:'Training session',notes:'',exercises:Array.from({length:10},()=>({name:'',sets:'',reps:'',rest:'',url:'',notes:''}))}}
+function getWorkout(){return db.workouts[workoutKey()]||defaultWorkout()}
+function renderWorkout(){let c=currentClient(),el=document.getElementById('workoutPanel');if(!c){el.innerHTML='<div class="empty">Choose a client first.</div>';document.getElementById('workoutFor').textContent='Select a client to create a workout.';return}document.getElementById('workoutFor').textContent=c.name+' · '+pretty(selectedDate);let w=getWorkout();el.innerHTML=`<label>Workout name</label><input class="field" id="workoutTitle" value="${esc(w.title||'')}" placeholder="e.g. Full Body Strength"><label>General coaching notes</label><textarea class="field" id="workoutNotes" rows="2" placeholder="Session focus, reminders...">${esc(w.notes||'')}</textarea><div class="panelhead" style="margin-top:15px"><h3>Exercises (${w.exercises.length})</h3><button class="btn small" onclick="addExercise()">＋ Add exercise</button></div><div id="exerciseList">${w.exercises.map((x,i)=>exerciseHTML(x,i)).join('')}</div><button class="btn primary" style="width:100%;margin-top:10px" onclick="saveWorkout()">Save workout</button>`}
+function exerciseHTML(x,i){return `<div class="exercise"><div class="exercise-title"><strong>Exercise ${i+1}</strong><button class="btn small danger" onclick="removeExercise(${i})">Remove</button></div><label>Exercise name</label><input class="field ex-name" data-i="${i}" value="${esc(x.name)}" placeholder="e.g. Goblet squat"><div class="exercise-grid"><div><label>Sets</label><input class="field ex-sets" data-i="${i}" value="${esc(x.sets)}" placeholder="3" inputmode="numeric"></div><div><label>Reps</label><input class="field ex-reps" data-i="${i}" value="${esc(x.reps)}" placeholder="10" inputmode="text"></div><div><label>Rest</label><input class="field ex-rest" data-i="${i}" value="${esc(x.rest)}" placeholder="60 sec"></div><div class="wide"><label>Video URL (Instagram / YouTube)</label><input class="field ex-url" data-i="${i}" value="${esc(x.url)}" placeholder="https://..."></div><div class="wide"><label>Coaching notes</label><textarea class="field ex-notes" data-i="${i}" rows="2" placeholder="Technique cues...">${esc(x.notes)}</textarea></div></div></div>`}
+function collectWorkout(){let old=getWorkout(),n=old.exercises.length,arr=[];for(let i=0;i<n;i++){const val=cls=>document.querySelector(`.${cls}[data-i="${i}"]`)?.value||'';arr.push({name:val('ex-name'),sets:val('ex-sets'),reps:val('ex-reps'),rest:val('ex-rest'),url:val('ex-url'),notes:val('ex-notes')})}return {title:document.getElementById('workoutTitle')?.value||'Training session',notes:document.getElementById('workoutNotes')?.value||'',exercises:arr}}
+function saveWorkout(){if(!selectedClient)return;db.workouts[workoutKey()]=collectWorkout();persist();renderCalendar();alert('Workout saved on this device.')}
+function addExercise(){let w=collectWorkout();w.exercises.push({name:'',sets:'',reps:'',rest:'',url:'',notes:''});db.workouts[workoutKey()]=w;renderWorkout()}
+function removeExercise(i){let w=collectWorkout();if(w.exercises.length<=1){alert('Keep at least one exercise slot.');return}w.exercises.splice(i,1);db.workouts[workoutKey()]=w;renderWorkout()}
+function resetWorkout(){if(!selectedClient)return;if(!confirm('Clear this workout form? This does not delete a saved workout until you save.'))return;delete db.workouts[workoutKey()];renderWorkout()}
+function renderClientPreview(){let sel=document.getElementById('previewClient');if(!sel)return;sel.innerHTML=db.clients.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');if(selectedClient&&db.clients.some(c=>c.id===selectedClient))sel.value=selectedClient;let id=sel.value,c=db.clients.find(x=>x.id===id),el=document.getElementById('clientPreviewContent');if(!c){el.innerHTML='<div class="empty">No client available.</div>';return}let k=c.id+'_'+dateKey(selectedDate),steps=Number(db.steps[k]||0),goal=Number(c.goal||0),w=db.workouts[k],pct=goal?Math.min(100,Math.round(steps/goal*100)):0;el.innerHTML=`<div class="client-view-card"><div class="sub">${pretty(selectedDate)}</div><h3>${esc(c.name)}'s daily steps</h3><strong style="font-size:24px">${steps.toLocaleString()} / ${goal.toLocaleString()}</strong><div class="progress"><span style="width:${pct}%"></span></div><div class="sub">${pct}% of daily goal</div></div><div class="client-view-card"><h3>${esc(w?.title||'No workout assigned')}</h3>${w?`<div class="sub">${esc(w.notes||'')}</div>${w.exercises.filter(x=>x.name||x.sets||x.reps).map((x,i)=>`<div style="padding:9px 0;border-top:1px solid var(--line)"><strong>${esc(x.name||'Exercise')}</strong><div class="sub">${esc(x.sets)} sets · ${esc(x.reps)} reps · Rest ${esc(x.rest)}</div>${x.url?`<a class="link" href="${esc(x.url)}" target="_blank" rel="noopener">Open exercise video</a>`:''}<div class="sub">${esc(x.notes||'')}</div></div>`).join('')||'<div class="sub">Exercises have not been filled in yet.</div>'}`:'<div class="sub">Your coach has not assigned a workout for this date.</div>'}</div>`}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){renderCalendar();renderClients();renderSteps();renderWorkout();if(mode==='client')renderClientPreview()}
+render();
+</script>
+</body>
+</html>
